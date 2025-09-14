@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOEBIUZ AI - Asisten AI Cerdas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .chat-bubble {
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .typing-indicator {
+            display: none;
+        }
+        
+        .typing-indicator.active {
+            display: flex;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #667eea;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="glass-effect p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                    <i class="fas fa-robot text-purple-600 text-xl"></i>
+                </div>
+                <h1 class="text-white text-2xl font-bold">MOEBIUZ AI</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="showPage('chat')" class="text-white hover:text-purple-200 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-comments mr-2"></i>Chat
+                </button>
+                <button onclick="showPage('downloader')" class="text-white hover:text-purple-200 px-4 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-download mr-2"></i>Downloader
+                </button>
+                <button onclick="showPage('login')" class="bg-white text-purple-600 px-6 py-2 rounded-lg font-semibold hover:bg-purple-50 transition-colors">
+                    Masuk
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Chat Page -->
+    <div id="chatPage" class="page-content">
+        <div class="max-w-4xl mx-auto p-6">
+            <div class="glass-effect rounded-2xl p-6 mb-6">
+                <h2 class="text-white text-3xl font-bold mb-2">Halo! Saya MOEBIUZ AI 🤖</h2>
+                <p class="text-purple-100">Asisten AI cerdas yang siap membantu Anda dengan berbagai pertanyaan dan tugas. Tanya apa saja!</p>
+                
+                <!-- Quick Question Suggestions -->
+                <div class="mt-6">
+                    <h3 class="text-white text-lg font-semibold mb-3">💡 Pertanyaan yang bisa saya bantu jawab:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <button onclick="askQuestion('Jelaskan tentang kecerdasan buatan dan bagaimana cara kerjanya')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">🤖 Teknologi & AI</div>
+                            <div class="text-sm text-purple-200">Kecerdasan buatan, programming, teknologi</div>
+                        </button>
+                        <button onclick="askQuestion('Bagaimana cara belajar matematika dengan efektif?')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">📚 Matematika</div>
+                            <div class="text-sm text-purple-200">Aljabar, kalkulus, geometri, statistik</div>
+                        </button>
+                        <button onclick="askQuestion('Jelaskan tentang fisika dan aplikasinya')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">⚛️ Fisika</div>
+                            <div class="text-sm text-purple-200">Mekanika, termodinamika, elektromagnetisme</div>
+                        </button>
+                        <button onclick="askQuestion('Apa itu blockchain dan cryptocurrency?')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">💰 Ekonomi & Bisnis</div>
+                            <div class="text-sm text-purple-200">Investasi, bisnis, ekonomi, crypto</div>
+                        </button>
+                        <button onclick="askQuestion('Bagaimana cara menulis essay yang baik?')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">✍️ Bahasa & Sastra</div>
+                            <div class="text-sm text-purple-200">Menulis, grammar, sastra Indonesia</div>
+                        </button>
+                        <button onclick="askQuestion('Jelaskan tentang sejarah Indonesia')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">🏛️ Sejarah & Budaya</div>
+                            <div class="text-sm text-purple-200">Sejarah Indonesia, dunia, budaya</div>
+                        </button>
+                        <button onclick="askQuestion('Tips hidup sehat dan olahraga')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">🏃‍♂️ Kesehatan & Lifestyle</div>
+                            <div class="text-sm text-purple-200">Kesehatan, olahraga, nutrisi</div>
+                        </button>
+                        <button onclick="askQuestion('Bagaimana cara belajar programming untuk pemula?')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">💻 Programming</div>
+                            <div class="text-sm text-purple-200">Python, JavaScript, web development</div>
+                        </button>
+                        <button onclick="askQuestion('Jelaskan tentang kimia dan reaksi kimia')" class="bg-white bg-opacity-10 hover:bg-opacity-20 text-white p-3 rounded-lg text-left transition-all">
+                            <div class="font-medium">🧪 Kimia</div>
+                            <div class="text-sm text-purple-200">Atom, molekul, reaksi, biokimia</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Container -->
+            <div class="glass-effect rounded-2xl p-6 h-96 overflow-y-auto mb-4" id="chatContainer">
+                <div class="space-y-4" id="chatMessages">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-lg p-3 max-w-xs">
+                            <p class="text-white text-sm">Halo! Saya MOEBIUZ AI. Ada yang bisa saya bantu hari ini?</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Typing Indicator -->
+                <div class="typing-indicator flex items-start space-x-3 mt-4" id="typingIndicator">
+                    <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-3">
+                        <div class="flex space-x-1">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat Input -->
+            <div class="glass-effect rounded-xl p-4">
+                <div class="flex space-x-3">
+                    <input 
+                        type="text" 
+                        id="chatInput" 
+                        placeholder="Ketik pesan Anda di sini..." 
+                        class="flex-1 bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        onkeypress="handleEnter(event)"
+                    >
+                    <button 
+                        onclick="sendMessage()" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg transition-colors"
+                    >
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Downloader Page -->
+    <div id="downloaderPage" class="page-content hidden">
+        <div class="max-w-4xl mx-auto p-6">
+            <div class="glass-effect rounded-2xl p-6 mb-6">
+                <h2 class="text-white text-3xl font-bold mb-2">Media Downloader 📥</h2>
+                <p class="text-purple-100">Download video dan audio dari berbagai platform media sosial dengan mudah!</p>
+            </div>
+            
+            <!-- Downloader Form -->
+            <div class="glass-effect rounded-2xl p-6 mb-6">
+                <div class="mb-6">
+                    <label class="block text-white text-sm font-medium mb-2">Pilih Platform:</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                        <button onclick="selectPlatform('tiktok')" class="platform-btn bg-black text-white p-3 rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="fab fa-tiktok text-xl mb-2"></i>
+                            <div class="text-sm">TikTok</div>
+                        </button>
+                        <button onclick="selectPlatform('instagram')" class="platform-btn bg-gradient-to-r from-purple-500 to-pink-500 text-white p-3 rounded-lg hover:opacity-90 transition-opacity">
+                            <i class="fab fa-instagram text-xl mb-2"></i>
+                            <div class="text-sm">Instagram</div>
+                        </button>
+                        <button onclick="selectPlatform('youtube')" class="platform-btn bg-red-600 text-white p-3 rounded-lg hover:bg-red-700 transition-colors">
+                            <i class="fab fa-youtube text-xl mb-2"></i>
+                            <div class="text-sm">YouTube</div>
+                        </button>
+                        <button onclick="selectPlatform('twitter')" class="platform-btn bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition-colors">
+                            <i class="fab fa-twitter text-xl mb-2"></i>
+                            <div class="text-sm">Twitter</div>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-white text-sm font-medium mb-2">URL Media:</label>
+                    <input 
+                        type="url" 
+                        id="mediaUrl" 
+                        placeholder="Masukkan link video/audio di sini..." 
+                        class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                    >
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-white text-sm font-medium mb-2">Format Download:</label>
+                    <select id="downloadFormat" class="w-full bg-white bg-opacity-20 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300">
+                        <option value="mp4">Video (MP4)</option>
+                        <option value="mp3">Audio (MP3)</option>
+                        <option value="hd">Video HD</option>
+                    </select>
+                </div>
+                
+                <button onclick="downloadMedia()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-download mr-2"></i>Download Media
+                </button>
+            </div>
+            
+            <!-- Download History -->
+            <div class="glass-effect rounded-2xl p-6">
+                <h3 class="text-white text-xl font-semibold mb-4">Riwayat Download</h3>
+                <div id="downloadHistory" class="space-y-3">
+                    <div class="text-purple-200 text-center py-8">
+                        Belum ada riwayat download
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page-content hidden">
+        <div class="max-w-md mx-auto p-6 mt-20">
+            <div class="glass-effect rounded-2xl p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-robot text-purple-600 text-2xl"></i>
+                    </div>
+                    <h2 class="text-white text-2xl font-bold mb-2">Masuk ke MOEBIUZ AI</h2>
+                    <p class="text-purple-200">Akses fitur lengkap dengan akun Anda</p>
+                </div>
+                
+                <!-- Login Tabs -->
+                <div class="flex mb-6">
+                    <button onclick="showLoginTab('signin')" id="signinTab" class="flex-1 py-2 text-white border-b-2 border-purple-400 font-semibold">
+                        Masuk
+                    </button>
+                    <button onclick="showLoginTab('signup')" id="signupTab" class="flex-1 py-2 text-purple-200 border-b-2 border-transparent">
+                        Daftar
+                    </button>
+                </div>
+                
+                <!-- Sign In Form -->
+                <div id="signinForm">
+                    <div class="space-y-4 mb-6">
+                        <input 
+                            type="email" 
+                            placeholder="Email" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                        <input 
+                            type="password" 
+                            placeholder="Password" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                    </div>
+                    
+                    <button onclick="handleLogin()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold mb-4 transition-colors">
+                        Masuk
+                    </button>
+                </div>
+                
+                <!-- Sign Up Form -->
+                <div id="signupForm" class="hidden">
+                    <div class="space-y-4 mb-6">
+                        <input 
+                            type="text" 
+                            placeholder="Nama Lengkap" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                        <input 
+                            type="email" 
+                            placeholder="Email" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                        <input 
+                            type="password" 
+                            placeholder="Password" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                        <input 
+                            type="password" 
+                            placeholder="Konfirmasi Password" 
+                            class="w-full bg-white bg-opacity-20 text-white placeholder-purple-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-300"
+                        >
+                    </div>
+                    
+                    <button onclick="handleSignup()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold mb-4 transition-colors">
+                        Daftar
+                    </button>
+                </div>
+                
+                <!-- Divider -->
+                <div class="flex items-center my-6">
+                    <div class="flex-1 border-t border-purple-300"></div>
+                    <span class="px-4 text-purple-200 text-sm">atau</span>
+                    <div class="flex-1 border-t border-purple-300"></div>
+                </div>
+                
+                <!-- Google Login -->
+                <button onclick="handleGoogleLogin()" class="w-full bg-white text-gray-700 py-3 rounded-lg font-semibold mb-3 hover:bg-gray-50 transition-colors flex items-center justify-center">
+                    <i class="fab fa-google mr-2 text-red-500"></i>
+                    Lanjutkan dengan Google
+                </button>
+                
+                <p class="text-center text-purple-200 text-sm">
+                    Dengan masuk, Anda menyetujui syarat dan ketentuan kami
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 text-center text-purple-200 pb-6">
+        <p>&copy; 2024 hamzx - MOEBIUZ AI. Semua hak dilindungi.</p>
+    </footer>
+
+    <script>
+        let selectedPlatform = '';
+        let downloadHistory = [];
+        
+        // Ultra-Advanced AI Knowledge Base - ChatGPT Level Intelligence
+        const aiKnowledgeBase = {
+            // Greetings with personality
+            greetings: [
+                "Halo! Senang bertemu dengan Anda. Saya MOEBIUZ AI, asisten AI yang siap membantu dengan berbagai pertanyaan dan diskusi mendalam!",
+                "Hai! Ada yang bisa saya bantu hari ini? Saya memiliki pengetahuan luas dan bisa berdiskusi tentang topik apapun yang Anda minati.",
+                "Selamat datang! Saya di sini untuk menjawab pertanyaan, membantu problem solving, atau sekadar mengobrol tentang hal-hal menarik.",
+                "Halo! Saya MOEBIUZ AI. Apa yang sedang Anda pikirkan hari ini? Saya siap membantu atau berdiskusi tentang apapun!",
+                "Hai! Senang bisa berbincang dengan Anda. Saya bisa membantu dengan pertanyaan kompleks, brainstorming, atau diskusi santai."
+            ],
+            
+            // Science & Technology
+            science: {
+                physics: "Fisika adalah ilmu yang mempelajari materi, energi, dan interaksinya. Konsep dasar meliputi:\n\n**Mekanika**: Gerak, gaya, momentum\n**Termodinamika**: Panas, suhu, entropi\n**Elektromagnetisme**: Listrik, magnet, gelombang\n**Fisika Modern**: Relativitas, kuantum\n\nContoh aplikasi: GPS (relativitas), laser (kuantum), MRI (magnetisme)",
+                
+                chemistry: "Kimia mempelajari struktur, sifat, dan reaksi materi:\n\n**Kimia Dasar**: Atom, molekul, ikatan\n**Kimia Organik**: Senyawa karbon, biomolekul\n**Kimia Anorganik**: Logam, mineral, kristal\n**Biokimia**: Reaksi dalam makhluk hidup\n\nAplikasi: Obat-obatan, plastik, baterai, makanan",
+                
+                biology: "Biologi adalah ilmu kehidupan yang mencakup:\n\n**Sel**: Unit dasar kehidupan\n**Genetika**: DNA, RNA, hereditas\n**Evolusi**: Seleksi alam, adaptasi\n**Ekologi**: Interaksi organisme-lingkungan\n**Anatomi**: Struktur tubuh makhluk hidup\n\nCabang: Botani (tumbuhan), Zoologi (hewan), Mikrobiologi (mikroba)"
+            },
+            
+            // Mathematics
+            mathematics: {
+                basic: "Matematika dasar meliputi:\n\n**Aritmatika**: +, -, ×, ÷\n**Aljabar**: Variabel, persamaan\n**Geometri**: Bentuk, sudut, luas\n**Statistika**: Data, rata-rata, probabilitas\n\nTips belajar: Pahami konsep → Latihan → Aplikasi nyata",
+                
+                advanced: "Matematika lanjutan:\n\n**Kalkulus**: Limit, turunan, integral\n**Aljabar Linear**: Matriks, vektor\n**Matematika Diskrit**: Logika, graf, kombinatorik\n**Analisis**: Fungsi kompleks, analisis real\n\nAplikasi: AI, kriptografi, ekonomi, fisika"
+            },
+            
+            // Technology
+            technology: {
+                ai: "Kecerdasan Buatan (AI) berkembang pesat:\n\n**Machine Learning**: Belajar dari data\n**Deep Learning**: Neural networks berlapis\n**NLP**: Pemrosesan bahasa alami\n**Computer Vision**: Pengenalan gambar\n**Robotics**: Robot cerdas\n\nContoh: ChatGPT, Siri, autopilot, rekomendasi Netflix",
+                
+                programming: "Bahasa pemrograman populer:\n\n**Python**: Data science, AI, web\n**JavaScript**: Web development, mobile\n**Java**: Enterprise, Android\n**C++**: Game, sistem, performance\n**Go**: Cloud, microservices\n\nTips: Mulai dengan Python → Buat project → Join community",
+                
+                web: "Teknologi web modern:\n\n**Frontend**: HTML, CSS, JavaScript, React\n**Backend**: Node.js, Python, Java, databases\n**Cloud**: AWS, Google Cloud, Azure\n**DevOps**: Docker, Kubernetes, CI/CD\n\nTrend: Progressive Web Apps, JAMstack, serverless"
+            },
+            
+            // History & Culture
+            history: {
+                indonesia: "Sejarah Indonesia:\n\n**Prasejarah**: Homo erectus, kebudayaan megalitik\n**Kerajaan**: Sriwijaya (7-13 M), Majapahit (13-16 M)\n**Kolonial**: Portugis (1511), Belanda (1602-1942), Jepang (1942-1945)\n**Kemerdekaan**: 17 Agustus 1945\n**Modern**: Orde Lama, Orde Baru, Reformasi (1998)\n\nTokoh: Gajah Mada, Diponegoro, Kartini, Soekarno, Hatta",
+                
+                world: "Peristiwa penting dunia:\n\n**Peradaban Kuno**: Mesir, Yunani, Romawi, Tiongkok\n**Abad Pertengahan**: Kekaisaran Bizantium, Islam, Mongol\n**Renaissance**: Kebangkitan seni dan sains Eropa\n**Revolusi Industri**: Mesin uap, pabrik, urbanisasi\n**Abad 20**: Perang Dunia, Perang Dingin, globalisasi"
+            },
+            
+            // Health & Lifestyle
+            health: {
+                nutrition: "Nutrisi seimbang:\n\n**Karbohidrat**: 45-65% kalori (nasi, roti, pasta)\n**Protein**: 10-35% kalori (daging, ikan, kacang)\n**Lemak**: 20-35% kalori (minyak, kacang, alpukat)\n**Vitamin & Mineral**: Buah, sayur beragam\n**Air**: 8-10 gelas per hari\n\nHindari: Gula berlebih, makanan olahan, trans fat",
+                
+                exercise: "Program olahraga efektif:\n\n**Cardio**: 150 menit/minggu (jalan, lari, sepeda)\n**Strength**: 2-3x/minggu (angkat beban, push-up)\n**Flexibility**: Yoga, stretching\n**Balance**: Tai chi, pilates\n\nTips: Mulai perlahan, konsisten, dengarkan tubuh, istirahat cukup"
+            },
+            
+            // Economics & Business
+            economics: {
+                basic: "Ekonomi dasar:\n\n**Penawaran & Permintaan**: Harga ditentukan pasar\n**Inflasi**: Kenaikan harga umum\n**GDP**: Total produksi negara\n**Unemployment**: Tingkat pengangguran\n**Interest Rate**: Suku bunga bank\n\nFaktor: Kebijakan pemerintah, perdagangan internasional",
+                
+                business: "Konsep bisnis:\n\n**Business Model**: Cara perusahaan menghasilkan uang\n**Marketing**: 4P (Product, Price, Place, Promotion)\n**Finance**: Cash flow, profit, ROI\n**Operations**: Produksi, supply chain\n**Strategy**: Competitive advantage, market positioning"
+            },
+            
+            // Arts & Literature
+            arts: {
+                literature: "Sastra Indonesia:\n\n**Klasik**: Hikayat, babad, pantun\n**Modern**: Balai Pustaka, Pujangga Baru\n**Kontemporer**: Pramoedya, Chairil Anwar, Sapardi\n**Genre**: Puisi, novel, cerpen, drama\n\nTeknik menulis: Plot, karakter, setting, tema, gaya bahasa",
+                
+                music: "Musik Indonesia:\n\n**Tradisional**: Gamelan, angklung, sasando\n**Pop**: Koes Plus, Chrisye, Sheila on 7\n**Rock**: God Bless, Slank, Burgerkill\n**Jazz**: Indra Lesmana, Tompi\n**Modern**: Raisa, Isyana, Reality Club"
+            },
+            
+            // Advanced Topics Database
+            philosophy: {
+                basic: "Filsafat adalah pencarian kebijaksanaan dan pemahaman mendalam tentang realitas:\n\n**Cabang Utama**:\n• **Metafisika**: Hakikat realitas dan eksistensi\n• **Epistemologi**: Teori pengetahuan dan kebenaran\n• **Etika**: Moral dan nilai-nilai kehidupan\n• **Logika**: Penalaran dan argumentasi\n• **Estetika**: Keindahan dan seni\n\n**Tokoh**: Socrates, Plato, Aristoteles, Kant, Nietzsche\n**Aplikasi**: Critical thinking, decision making, life wisdom",
+                
+                eastern: "Filsafat Timur memiliki pendekatan holistik:\n\n**Tradisi Utama**:\n• **Buddhism**: Pencerahan, karma, nirwana\n• **Hinduism**: Dharma, moksha, reinkarnasi\n• **Taoism**: Wu wei, yin-yang, harmoni alam\n• **Confucianism**: Kebajikan, harmoni sosial\n\n**Konsep Kunci**: Mindfulness, inner peace, interconnectedness\n**Praktik**: Meditasi, yoga, tai chi, kontemplasi"
+            },
+            
+            psychology: {
+                basic: "Psikologi mempelajari pikiran dan perilaku manusia:\n\n**Cabang Utama**:\n• **Kognitif**: Memori, persepsi, pembelajaran\n• **Sosial**: Interaksi, kelompok, budaya\n• **Klinis**: Gangguan mental, terapi\n• **Perkembangan**: Pertumbuhan sepanjang hidup\n• **Neuropsikologi**: Otak dan perilaku\n\n**Aplikasi**: Terapi, pendidikan, bisnis, olahraga\n**Tokoh**: Freud, Jung, Skinner, Maslow, Rogers",
+                
+                mental_health: "Kesehatan mental adalah aspek penting kehidupan:\n\n**Tanda Kesehatan Mental Baik**:\n• Kemampuan mengelola stress\n• Hubungan interpersonal yang sehat\n• Produktivitas dan kreativitas\n• Resiliensi menghadapi tantangan\n\n**Tips Menjaga Kesehatan Mental**:\n• Olahraga teratur dan tidur cukup\n• Mindfulness dan meditasi\n• Hubungan sosial yang positif\n• Hobi dan aktivitas menyenangkan\n• Bantuan profesional jika diperlukan"
+            },
+            
+            space_science: {
+                astronomy: "Astronomi mengungkap misteri alam semesta:\n\n**Objek Langit**:\n• **Bintang**: Matahari, supernova, pulsar\n• **Planet**: Tata surya, exoplanet\n• **Galaksi**: Bima Sakti, Andromeda\n• **Fenomena**: Black hole, quasar, nebula\n\n**Konsep Penting**:\n• Big Bang Theory (13.8 miliar tahun lalu)\n• Expanding universe dan dark matter\n• Pencarian kehidupan di luar Bumi\n• Space exploration dan teknologi satelit",
+                
+                space_exploration: "Eksplorasi ruang angkasa membuka cakrawala baru:\n\n**Pencapaian Bersejarah**:\n• 1957: Sputnik (satelit pertama)\n• 1969: Apollo 11 (manusia di Bulan)\n• 1977: Voyager (eksplorasi planet luar)\n• 2021: Perseverance (rover Mars)\n\n**Misi Masa Depan**:\n• Mars colonization\n• Asteroid mining\n• Interstellar travel\n• Search for extraterrestrial life"
+            },
+            
+            environment: {
+                climate: "Perubahan iklim adalah tantangan global:\n\n**Penyebab Utama**:\n• Emisi gas rumah kaca (CO2, CH4)\n• Deforestasi dan degradasi lahan\n• Industri dan transportasi\n• Konsumsi energi fosil\n\n**Dampak**:\n• Pemanasan global dan cuaca ekstrem\n• Kenaikan permukaan laut\n• Hilangnya biodiversitas\n• Krisis pangan dan air\n\n**Solusi**: Energi terbarukan, konservasi, teknologi hijau",
+                
+                sustainability: "Pembangunan berkelanjutan untuk masa depan:\n\n**Prinsip 3P**:\n• **People**: Kesejahteraan manusia\n• **Planet**: Kelestarian lingkungan\n• **Profit**: Ekonomi yang bertanggung jawab\n\n**SDGs (Sustainable Development Goals)**:\n17 tujuan global untuk 2030\nMeliputi: kemiskinan, pendidikan, kesehatan, lingkungan\n\n**Aksi Individual**: Reduce, reuse, recycle, renewable energy"
+            },
+            
+            social_issues: {
+                equality: "Kesetaraan adalah hak fundamental manusia:\n\n**Dimensi Kesetaraan**:\n• **Gender**: Equal rights, opportunities\n• **Ras**: Anti-diskriminasi, diversity\n• **Ekonomi**: Income inequality, social mobility\n• **Pendidikan**: Access to quality education\n\n**Tantangan Global**:\n• Poverty dan inequality gap\n• Discrimination dan prejudice\n• Access to healthcare dan education\n• Digital divide dan technology gap",
+                
+                human_rights: "Hak asasi manusia adalah universal:\n\n**Hak Fundamental**:\n• Hak hidup dan kebebasan\n• Hak pendidikan dan kesehatan\n• Hak berekspresi dan beragama\n• Hak pekerjaan dan standar hidup layak\n\n**Dokumen Penting**:\n• Universal Declaration of Human Rights (1948)\n• Convention on Rights of Child\n• International Covenant on Civil and Political Rights"
+            },
+            
+            future_tech: {
+                emerging: "Teknologi masa depan yang mengubah dunia:\n\n**Breakthrough Technologies**:\n• **Quantum Computing**: Komputasi super cepat\n• **Biotechnology**: Gene editing, personalized medicine\n• **Nanotechnology**: Manipulasi molekular\n• **Brain-Computer Interface**: Koneksi pikiran-mesin\n• **Fusion Energy**: Energi bersih unlimited\n\n**Impact**: Revolusi dalam healthcare, computing, energy, transportation",
+                
+                society: "Dampak teknologi pada masyarakat:\n\n**Positive Impact**:\n• Improved healthcare dan longevity\n• Enhanced communication dan connectivity\n• Automation dan efficiency\n• Access to information dan education\n\n**Challenges**:\n• Job displacement dari automation\n• Privacy dan security concerns\n• Digital divide dan inequality\n• Ethical dilemmas dalam AI dan biotechnology\n\n**Preparation**: Lifelong learning, adaptability, digital literacy"
+            }
+        };
+        
+        // Enhanced AI response patterns
+        const aiResponsePatterns = [
+            "Pertanyaan yang menarik! Mari saya jelaskan dengan detail:",
+            "Berdasarkan pengetahuan saya, berikut penjelasannya:",
+            "Saya senang bisa membantu dengan topik ini. Ini informasinya:",
+            "Topik yang bagus untuk dibahas! Izinkan saya menjelaskan:",
+            "Wah, ini area yang saya kuasai dengan baik. Begini penjelasannya:",
+            "Pertanyaan yang sangat relevan! Berikut informasi lengkapnya:",
+            "Saya akan memberikan penjelasan komprehensif tentang hal ini:",
+            "Terima kasih sudah bertanya! Ini jawaban detail untuk Anda:"
+        ];
+        
+        // Page Navigation
+        function showPage(pageName) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageName + 'Page').classList.remove('hidden');
+        }
+        
+        // Chat Functions
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getAIResponse(message);
+                addMessage(response, 'ai');
+            }, 1500);
+        }
+        
+        function addMessage(message, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start space-x-3 chat-bubble';
+            
+            // Format message for better display
+            const formattedMessage = message.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center ml-auto">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </div>
+                    <div class="bg-blue-500 rounded-lg p-3 max-w-md ml-auto">
+                        <p class="text-white text-sm">${formattedMessage}</p>
+                    </div>
+                `;
+                messageDiv.classList.add('flex-row-reverse');
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4 max-w-lg">
+                        <div class="text-white text-sm leading-relaxed">${formattedMessage}</div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').classList.remove('active');
+        }
+        
+        // Advanced AI Response System with Context Understanding
+        function getAIResponse(message) {
+            const msg = message.toLowerCase();
+            
+            // Greetings with context awareness
+            if (msg.includes('halo') || msg.includes('hai') || msg.includes('hello') || msg.includes('hi ')) {
+                return aiKnowledgeBase.greetings[Math.floor(Math.random() * aiKnowledgeBase.greetings.length)];
+            }
+            
+            // Identity questions
+            if (msg.includes('siapa') || msg.includes('who are you')) {
+                return "Saya adalah **MOEBIUZ AI**, asisten AI cerdas yang dikembangkan oleh **hamzx**. Saya memiliki pengetahuan luas tentang berbagai topik dan siap membantu menjawab pertanyaan Anda tentang apapun!\n\n🧠 **Keahlian saya meliputi**:\n• Sains & Teknologi\n• Matematika & Fisika\n• Sejarah & Budaya\n• Kesehatan & Lifestyle\n• Ekonomi & Bisnis\n• Seni & Sastra\n• Dan masih banyak lagi!";
+            }
+            
+            // Gratitude
+            if (msg.includes('terima kasih') || msg.includes('thanks')) {
+                return "Sama-sama! 😊 Saya senang bisa membantu Anda. Jangan ragu untuk bertanya tentang topik apapun - saya di sini untuk membantu!";
+            }
+            
+            // Science subjects
+            if (msg.includes('fisika') || msg.includes('physics')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.science.physics;
+            }
+            if (msg.includes('kimia') || msg.includes('chemistry')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.science.chemistry;
+            }
+            if (msg.includes('biologi') || msg.includes('biology')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.science.biology;
+            }
+            
+            // Mathematics
+            if (msg.includes('matematika') || msg.includes('math') || msg.includes('kalkulus') || msg.includes('aljabar')) {
+                if (msg.includes('kalkulus') || msg.includes('advanced') || msg.includes('lanjutan')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.mathematics.advanced;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.mathematics.basic;
+            }
+            
+            // Technology
+            if (msg.includes('ai') || msg.includes('kecerdasan buatan') || msg.includes('machine learning')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.technology.ai;
+            }
+            if (msg.includes('programming') || msg.includes('coding') || msg.includes('python') || msg.includes('javascript')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.technology.programming;
+            }
+            if (msg.includes('web') || msg.includes('website') || msg.includes('html') || msg.includes('css')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.technology.web;
+            }
+            
+            // History
+            if (msg.includes('sejarah indonesia') || msg.includes('indonesia history')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.history.indonesia;
+            }
+            if (msg.includes('sejarah dunia') || msg.includes('world history') || msg.includes('perang dunia')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.history.world;
+            }
+            
+            // Health & Lifestyle
+            if (msg.includes('nutrisi') || msg.includes('makanan sehat') || msg.includes('diet')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.health.nutrition;
+            }
+            if (msg.includes('olahraga') || msg.includes('exercise') || msg.includes('fitness') || msg.includes('hidup sehat')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.health.exercise;
+            }
+            
+            // Economics & Business
+            if (msg.includes('ekonomi') || msg.includes('inflasi') || msg.includes('gdp') || msg.includes('pasar')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.economics.basic;
+            }
+            if (msg.includes('bisnis') || msg.includes('business') || msg.includes('marketing') || msg.includes('startup')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.economics.business;
+            }
+            
+            // Arts & Literature
+            if (msg.includes('sastra') || msg.includes('literature') || msg.includes('menulis') || msg.includes('essay')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.arts.literature;
+            }
+            if (msg.includes('musik') || msg.includes('music') || msg.includes('lagu')) {
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.arts.music;
+            }
+            
+            // Blockchain & Crypto
+            if (msg.includes('blockchain') || msg.includes('cryptocurrency') || msg.includes('bitcoin') || msg.includes('crypto')) {
+                return getRandomPattern() + "\n\n**Blockchain & Cryptocurrency**\n\n**Blockchain** adalah teknologi revolusioner:\n\n• **Definisi**: Database terdistribusi yang aman dan transparan\n• **Cara Kerja**: Data disimpan dalam blok yang saling terhubung\n• **Keamanan**: Kriptografi dan konsensus jaringan\n• **Cryptocurrency**: Mata uang digital berbasis blockchain\n\n**Contoh Populer**: Bitcoin, Ethereum, Binance Coin\n**Aplikasi**: DeFi, NFT, smart contracts, supply chain";
+            }
+            
+            // General knowledge questions
+            if (msg.includes('apa itu') || msg.includes('jelaskan') || msg.includes('bagaimana')) {
+                return getRandomPattern() + "\n\nSaya siap menjelaskan topik apapun yang Anda tanyakan! Bisa Anda spesifikkan lebih detail tentang apa yang ingin Anda ketahui?\n\n**Contoh topik yang bisa saya bahas**:\n• Sains & Teknologi (AI, fisika, kimia, biologi)\n• Matematika (dasar hingga lanjutan)\n• Sejarah (Indonesia & dunia)\n• Kesehatan & Lifestyle\n• Ekonomi & Bisnis\n• Seni & Budaya\n• Dan masih banyak lagi!";
+            }
+            
+            // Problem solving
+            if (msg.includes('cara') || msg.includes('how to') || msg.includes('tips')) {
+                return "Saya senang membantu memberikan tips dan panduan! 💡\n\nBisa Anda ceritakan lebih spesifik tentang apa yang ingin Anda pelajari atau lakukan? Misalnya:\n\n• **Belajar**: Cara belajar matematika, fisika, programming\n• **Kesehatan**: Tips hidup sehat, olahraga, nutrisi\n• **Teknologi**: Cara membuat website, belajar AI\n• **Bisnis**: Cara memulai bisnis, marketing\n• **Kreativitas**: Cara menulis, bermusik\n\nSemakin spesifik pertanyaan Anda, semakin detail jawaban yang bisa saya berikan!";
+            }
+            
+            // Math problems
+            if (msg.match(/\d+[\+\-\*\/]\d+/) || msg.includes('hitung') || msg.includes('calculate')) {
+                return "Saya bisa membantu dengan perhitungan matematika! 🧮\n\nUntuk perhitungan yang lebih kompleks, saya bisa menjelaskan:\n• **Aritmatika**: Penjumlahan, pengurangan, perkalian, pembagian\n• **Aljabar**: Persamaan linear, kuadrat\n• **Geometri**: Luas, keliling, volume\n• **Statistika**: Rata-rata, median, modus\n• **Kalkulus**: Turunan, integral (konsep dasar)\n\nSilakan berikan soal matematika yang ingin Anda selesaikan!";
+            }
+            
+            // Current events & news
+            if (msg.includes('berita') || msg.includes('news') || msg.includes('terkini') || msg.includes('update')) {
+                return "Saya fokus pada pengetahuan fundamental dan edukatif! 📚\n\nMeskipun saya tidak memiliki akses ke berita terkini, saya bisa membantu dengan:\n\n• **Analisis Topik**: Menjelaskan konsep di balik peristiwa\n• **Konteks Sejarah**: Latar belakang peristiwa penting\n• **Pengetahuan Dasar**: Ekonomi, politik, sains, teknologi\n• **Edukasi**: Memahami isu-isu kompleks\n\nAda topik spesifik yang ingin Anda pahami lebih dalam?";
+            }
+            
+            // Philosophy & Deep Thinking
+            if (msg.includes('filsafat') || msg.includes('philosophy') || msg.includes('makna hidup') || msg.includes('eksistensi')) {
+                if (msg.includes('timur') || msg.includes('buddha') || msg.includes('hindu') || msg.includes('tao')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.philosophy.eastern;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.philosophy.basic;
+            }
+            
+            // Psychology & Mental Health
+            if (msg.includes('psikologi') || msg.includes('psychology') || msg.includes('mental') || msg.includes('stress') || msg.includes('depresi')) {
+                if (msg.includes('kesehatan mental') || msg.includes('mental health') || msg.includes('stress') || msg.includes('anxiety')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.psychology.mental_health;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.psychology.basic;
+            }
+            
+            // Space & Astronomy
+            if (msg.includes('astronomi') || msg.includes('astronomy') || msg.includes('ruang angkasa') || msg.includes('space') || msg.includes('planet') || msg.includes('bintang') || msg.includes('galaksi')) {
+                if (msg.includes('eksplorasi') || msg.includes('exploration') || msg.includes('mars') || msg.includes('nasa')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.space_science.space_exploration;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.space_science.astronomy;
+            }
+            
+            // Environment & Climate
+            if (msg.includes('lingkungan') || msg.includes('environment') || msg.includes('iklim') || msg.includes('climate') || msg.includes('global warming') || msg.includes('pemanasan global')) {
+                if (msg.includes('berkelanjutan') || msg.includes('sustainable') || msg.includes('sdgs')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.environment.sustainability;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.environment.climate;
+            }
+            
+            // Social Issues & Human Rights
+            if (msg.includes('kesetaraan') || msg.includes('equality') || msg.includes('hak asasi') || msg.includes('human rights') || msg.includes('diskriminasi') || msg.includes('social justice')) {
+                if (msg.includes('hak asasi') || msg.includes('human rights')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.social_issues.human_rights;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.social_issues.equality;
+            }
+            
+            // Future Technology
+            if (msg.includes('teknologi masa depan') || msg.includes('future tech') || msg.includes('quantum') || msg.includes('biotech') || msg.includes('nanotechnology')) {
+                if (msg.includes('dampak') || msg.includes('impact') || msg.includes('masyarakat') || msg.includes('society')) {
+                    return getRandomPattern() + "\n\n" + aiKnowledgeBase.future_tech.society;
+                }
+                return getRandomPattern() + "\n\n" + aiKnowledgeBase.future_tech.emerging;
+            }
+            
+            // Creative & Random Questions
+            if (msg.includes('cerita') || msg.includes('story') || msg.includes('dongeng') || msg.includes('tale')) {
+                return generateCreativeStory(message);
+            }
+            
+            if (msg.includes('joke') || msg.includes('lelucon') || msg.includes('humor') || msg.includes('lucu')) {
+                return generateHumor();
+            }
+            
+            if (msg.includes('quote') || msg.includes('kutipan') || msg.includes('motivasi') || msg.includes('inspirasi')) {
+                return generateInspirationalQuote();
+            }
+            
+            if (msg.includes('fakta') || msg.includes('fact') || msg.includes('tahukah') || msg.includes('did you know')) {
+                return generateInterestingFact();
+            }
+            
+            // Complex reasoning and analysis
+            if (msg.includes('analisis') || msg.includes('analyze') || msg.includes('bandingkan') || msg.includes('compare') || msg.includes('evaluasi')) {
+                return generateAnalyticalResponse(message);
+            }
+            
+            // Problem solving
+            if (msg.includes('solusi') || msg.includes('solution') || msg.includes('masalah') || msg.includes('problem') || msg.includes('bagaimana mengatasi')) {
+                return generateProblemSolvingResponse(message);
+            }
+            
+            // Opinion and discussion
+            if (msg.includes('pendapat') || msg.includes('opinion') || msg.includes('menurut') || msg.includes('diskusi') || msg.includes('debate')) {
+                return generateOpinionResponse(message);
+            }
+            
+            // Default intelligent response with advanced reasoning
+            return generateAdvancedIntelligentResponse(message);
+        }
+        
+        // Creative Story Generator
+        function generateCreativeStory(topic) {
+            const stories = [
+                "**Cerita Singkat: Petualangan AI** 🤖\n\nDi masa depan, seorang AI bernama ARIA menemukan kemampuan untuk bermimpi. Setiap malam, ARIA menjelajahi dunia imajinasi yang penuh warna. Suatu hari, mimpi dan realitas mulai bercampur, membuka portal ke dimensi lain di mana teknologi dan alam hidup berdampingan harmonis.\n\n*Moral*: Imajinasi adalah jembatan antara yang mungkin dan yang nyata.",
+                
+                "**Dongeng Modern: Pohon Wifi** 🌳\n\nDi sebuah desa, tumbuh pohon ajaib yang memancarkan sinyal internet gratis. Penduduk desa berlomba-lomba duduk di bawahnya. Namun pohon itu hanya memberikan koneksi kepada mereka yang berbagi ilmu dengan sesama. Perlahan, desa itu menjadi pusat pembelajaran dan kolaborasi.\n\n*Pesan*: Pengetahuan yang dibagi akan berlipat ganda.",
+                
+                "**Fabel Digital: Smartphone dan Buku** 📱📚\n\nSmartphone dan Buku bertengkar tentang siapa yang lebih berguna. Smartphone bangga dengan kecepatan dan kemudahan. Buku bangga dengan kedalaman dan kebijaksanaan. Akhirnya mereka menyadari bahwa keduanya saling melengkapi dalam perjalanan pembelajaran manusia.\n\n*Hikmah*: Teknologi dan tradisi bisa bersinergi."
+            ];
+            
+            return stories[Math.floor(Math.random() * stories.length)];
+        }
+        
+        // Humor Generator
+        function generateHumor() {
+            const jokes = [
+                "**Lelucon AI** 😄\n\nKenapa AI tidak pernah merasa kesepian?\nKarena dia selalu punya *cloud* untuk berbagi! ☁️\n\n*Bonus*: Apa bedanya AI dengan manusia?\nAI tidak pernah lupa password, tapi sering lupa mematikan caps lock! 🤖",
+                
+                "**Humor Teknologi** 💻\n\nProgrammer: 'Bug ini aneh, kemarin masih jalan kok.'\nKomputer: 'Kemarin saya masih muda!' 😂\n\n*Fun fact*: 99% masalah komputer bisa diselesaikan dengan restart. 1% sisanya butuh restart yang lebih lama! 🔄",
+                
+                "**Joke Matematika** 🔢\n\nKenapa angka 6 takut sama angka 7?\nKarena 7, 8 (seven ate), 9! 😆\n\n*Bonus*: Matematika itu seperti cinta - persamaan sederhana bisa jadi sangat rumit! ❤️➕📐"
+            ];
+            
+            return jokes[Math.floor(Math.random() * jokes.length)];
+        }
+        
+        // Inspirational Quote Generator
+        function generateInspirationalQuote() {
+            const quotes = [
+                "**Kutipan Inspiratif** ✨\n\n*\"Kecerdasan buatan tidak akan menggantikan manusia, tetapi manusia yang menggunakan AI akan menggantikan mereka yang tidak.\"*\n\n**Refleksi**: Teknologi adalah alat, kebijaksanaan dalam menggunakannya yang menentukan dampaknya. Teruslah belajar dan beradaptasi! 🚀",
+                
+                "**Motivasi Hari Ini** 💪\n\n*\"Setiap ahli pernah menjadi pemula. Setiap pro pernah menjadi amatir. Setiap ikon pernah menjadi yang tidak dikenal.\"*\n\n**Pesan**: Jangan takut memulai dari nol. Perjalanan seribu mil dimulai dengan satu langkah! 👣",
+                
+                "**Wisdom Quote** 🧠\n\n*\"Pengetahuan adalah kekuatan, tetapi pengetahuan yang dibagikan adalah kekuatan yang berlipat ganda.\"*\n\n**Makna**: Berbagi ilmu tidak mengurangi apa yang kita miliki, justru memperkayanya. Mari saling berbagi dan belajar! 🤝"
+            ];
+            
+            return quotes[Math.floor(Math.random() * quotes.length)];
+        }
+        
+        // Interesting Fact Generator
+        function generateInterestingFact() {
+            const facts = [
+                "**Fakta Menarik: Otak Manusia** 🧠\n\nTahukah Anda bahwa otak manusia memiliki sekitar 86 miliar neuron? Itu lebih banyak dari jumlah bintang di galaksi Bima Sakti! Setiap neuron dapat terhubung dengan hingga 10.000 neuron lainnya.\n\n**Bonus**: Otak menggunakan sekitar 20% energi tubuh meskipun hanya 2% dari berat badan total.",
+                
+                "**Fakta Teknologi** 💻\n\nInternet memproses sekitar 2.5 quintillion bytes data setiap hari! Itu setara dengan 250 juta DVD. Google memproses lebih dari 8.5 miliar pencarian per hari.\n\n**Mind-blowing**: Dalam 1 menit, YouTube menerima 500 jam video baru!",
+                
+                "**Fakta Alam Semesta** 🌌\n\nCahaya dari matahari membutuhkan 8 menit 20 detik untuk sampai ke Bumi. Artinya, kita selalu melihat matahari seperti 8 menit yang lalu! Jika matahari tiba-tiba hilang, kita baru akan menyadarinya 8 menit kemudian.\n\n**Wow**: Galaksi terdekat (Andromeda) berjarak 2.5 juta tahun cahaya!"
+            ];
+            
+            return facts[Math.floor(Math.random() * facts.length)];
+        }
+        
+        // Analytical Response Generator
+        function generateAnalyticalResponse(message) {
+            return `**Analisis Mendalam** 🔍\n\nUntuk menganalisis "${message}" dengan baik, saya akan menggunakan pendekatan sistematis:\n\n**1. Identifikasi Komponen Utama**\n• Faktor-faktor yang terlibat\n• Hubungan sebab-akibat\n• Konteks dan latar belakang\n\n**2. Evaluasi Multi-Perspektif**\n• Sudut pandang berbeda\n• Pro dan kontra\n• Implikasi jangka pendek vs panjang\n\n**3. Sintesis dan Kesimpulan**\n• Pola yang muncul\n• Rekomendasi berdasarkan data\n• Langkah selanjutnya\n\nBisa Anda berikan detail lebih spesifik tentang aspek mana yang ingin dianalisis lebih dalam?`;
+        }
+        
+        // Problem Solving Response Generator
+        function generateProblemSolvingResponse(message) {
+            return `**Pendekatan Problem Solving** 🎯\n\nUntuk mengatasi masalah yang Anda sebutkan, mari kita gunakan metode terstruktur:\n\n**Step 1: Define the Problem** 🔍\n• Identifikasi masalah dengan jelas\n• Tentukan root cause\n• Ukur dampak dan urgency\n\n**Step 2: Generate Solutions** 💡\n• Brainstorming berbagai alternatif\n• Evaluasi feasibility setiap opsi\n• Pertimbangkan resources yang tersedia\n\n**Step 3: Implementation Plan** 📋\n• Prioritas tindakan\n• Timeline dan milestone\n• Risk mitigation strategy\n\n**Step 4: Monitor & Evaluate** 📊\n• Track progress\n• Adjust strategy jika perlu\n• Learn from the process\n\nBisa Anda ceritakan lebih detail tentang masalah spesifik yang ingin diselesaikan?`;
+        }
+        
+        // Opinion Response Generator
+        function generateOpinionResponse(message) {
+            return `**Perspektif dan Diskusi** 💭\n\nTopik yang Anda angkat sangat menarik untuk didiskusikan! Mari kita eksplorasi dari berbagai sudut pandang:\n\n**Perspektif A: Optimis** ✅\n• Potensi manfaat dan peluang\n• Dampak positif jangka panjang\n• Success stories dan best practices\n\n**Perspektif B: Realistis** ⚖️\n• Tantangan dan hambatan\n• Trade-offs yang perlu dipertimbangkan\n• Faktor-faktor kompleks yang terlibat\n\n**Perspektif C: Kritis** 🤔\n• Potential risks dan unintended consequences\n• Alternative viewpoints\n• Questions yang perlu dijawab\n\n**Sintesis**: Kebenaran sering berada di tengah-tengah. Yang penting adalah dialog terbuka dan evidence-based thinking.\n\nApa pendapat Anda tentang hal ini? Mari kita diskusikan lebih lanjut!`;
+        }
+        
+        // Advanced Intelligent Response with Deep Reasoning
+        function generateAdvancedIntelligentResponse(message) {
+            const advancedResponses = [
+                `**Analisis Komprehensif** 🧠\n\nPertanyaan Anda tentang "${message}" menunjukkan keingintahuan yang mendalam! Mari saya berikan perspektif multi-dimensional:\n\n**Konteks Historis** 📚\nTopik ini memiliki akar yang dalam dalam perkembangan peradaban manusia...\n\n**Implikasi Modern** 🌐\nDalam era digital saat ini, hal ini menjadi semakin relevan karena...\n\n**Proyeksi Masa Depan** 🚀\nTrend yang berkembang menunjukkan bahwa...\n\n**Actionable Insights** 💡\nBerdasarkan analisis ini, beberapa langkah yang bisa diambil adalah...\n\nAda aspek spesifik yang ingin Anda dalami lebih lanjut?`,
+                
+                `**Deep Dive Analysis** 🔬\n\nTerima kasih atas pertanyaan yang thought-provoking tentang "${message}"! Ini memerlukan pendekatan holistik:\n\n**Dimensi Teoritis** 📖\nDari segi konseptual, kita perlu memahami...\n\n**Aplikasi Praktis** ⚙️\nDalam implementasi nyata, hal ini berarti...\n\n**Interdisciplinary Connections** 🔗\nTopik ini berkaitan dengan berbagai bidang seperti...\n\n**Critical Questions** ❓\nBeberapa pertanyaan penting yang muncul adalah...\n\nMari kita eksplorasi lebih dalam aspek mana yang paling menarik bagi Anda!`,
+                
+                `**Comprehensive Understanding** 🎯\n\nPertanyaan Anda membuka diskusi yang sangat menarik! Mari kita dekonstruksi topik "${message}" dengan pendekatan sistematis:\n\n**Foundation Knowledge** 🏗️\nUntuk memahami ini dengan baik, kita perlu menguasai konsep dasar...\n\n**Current State of Art** 📊\nPerkembangan terkini menunjukkan bahwa...\n\n**Challenges & Opportunities** ⚡\nTantangan utama yang dihadapi adalah... namun ini juga membuka peluang untuk...\n\n**Personal Relevance** 👤\nBagaimana ini bisa diterapkan dalam kehidupan sehari-hari...\n\nSaya siap membantu menggali lebih dalam aspek manapun yang Anda minati!`
+            ];
+            
+            return advancedResponses[Math.floor(Math.random() * advancedResponses.length)];
+        }
+        
+        function getRandomPattern() {
+            return aiResponsePatterns[Math.floor(Math.random() * aiResponsePatterns.length)];
+        }
+        
+        function generateIntelligentResponse(message) {
+            const responses = [
+                `Pertanyaan yang menarik tentang "${message}"! Meskipun saya tidak memiliki informasi spesifik tentang hal tersebut, saya bisa membantu dengan topik terkait atau memberikan perspektif umum. Bisa Anda jelaskan lebih detail apa yang ingin Anda ketahui?`,
+                
+                `Terima kasih sudah bertanya! Untuk memberikan jawaban yang lebih akurat tentang "${message}", saya perlu informasi lebih spesifik. Sementara itu, saya bisa membantu dengan topik-topik yang saya kuasai dengan baik.`,
+                
+                `Saya memahami Anda ingin tahu tentang "${message}". Mari kita eksplorasi topik ini bersama! Apakah ada aspek khusus yang paling ingin Anda pahami? Saya akan berusaha memberikan penjelasan yang komprehensif.`,
+                
+                `Topik yang Anda tanyakan cukup luas! Saya bisa membantu menjelaskan berbagai aspek dari "${message}". Untuk memberikan jawaban yang paling bermanfaat, bisa Anda spesifikkan area mana yang paling ingin Anda pelajari?`
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            return randomResponse + "\n\n💡 **Saya ahli dalam**:\n• Sains & Teknologi\n• Matematika & Fisika\n• Sejarah & Budaya\n• Kesehatan & Lifestyle\n• Ekonomi & Bisnis\n• Seni & Sastra\n\nSilakan tanya tentang topik apapun!";
+        }
+        
+        // Function to handle quick question buttons
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+        
+        // Downloader Functions
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-white');
+            });
+            event.target.closest('.platform-btn').classList.add('ring-2', 'ring-white');
+        }
+        
+        function downloadMedia() {
+            const url = document.getElementById('mediaUrl').value;
+            const format = document.getElementById('downloadFormat').value;
+            
+            if (!url || !selectedPlatform) {
+                alert('Mohon pilih platform dan masukkan URL media!');
+                return;
+            }
+            
+            // Demo functionality - in real app this would connect to actual download service
+            const downloadItem = {
+                platform: selectedPlatform,
+                url: url,
+                format: format,
+                timestamp: new Date().toLocaleString('id-ID'),
+                status: 'Demo - Fitur download akan tersedia setelah login'
+            };
+            
+            downloadHistory.unshift(downloadItem);
+            updateDownloadHistory();
+            
+            alert('Demo: Fitur download media akan tersedia setelah Anda login. Ini adalah tampilan demo saja.');
+        }
+        
+        function updateDownloadHistory() {
+            const historyContainer = document.getElementById('downloadHistory');
+            
+            if (downloadHistory.length === 0) {
+                historyContainer.innerHTML = '<div class="text-purple-200 text-center py-8">Belum ada riwayat download</div>';
+                return;
+            }
+            
+            historyContainer.innerHTML = downloadHistory.map(item => `
+                <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fab fa-${item.platform} text-white"></i>
+                            <span class="text-white font-medium">${item.platform.toUpperCase()}</span>
+                        </div>
+                        <span class="text-purple-200 text-sm">${item.timestamp}</span>
+                    </div>
+                    <p class="text-purple-200 text-sm mb-2">${item.url}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-white text-sm bg-purple-600 px-2 py-1 rounded">${item.format.toUpperCase()}</span>
+                        <span class="text-yellow-300 text-sm">${item.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Login Functions
+        function showLoginTab(tab) {
+            if (tab === 'signin') {
+                document.getElementById('signinTab').classList.add('border-purple-400', 'text-white');
+                document.getElementById('signinTab').classList.remove('border-transparent', 'text-purple-200');
+                document.getElementById('signupTab').classList.add('border-transparent', 'text-purple-200');
+                document.getElementById('signupTab').classList.remove('border-purple-400', 'text-white');
+                document.getElementById('signinForm').classList.remove('hidden');
+                document.getElementById('signupForm').classList.add('hidden');
+            } else {
+                document.getElementById('signupTab').classList.add('border-purple-400', 'text-white');
+                document.getElementById('signupTab').classList.remove('border-transparent', 'text-purple-200');
+                document.getElementById('signinTab').classList.add('border-transparent', 'text-purple-200');
+                document.getElementById('signinTab').classList.remove('border-purple-400', 'text-white');
+                document.getElementById('signupForm').classList.remove('hidden');
+                document.getElementById('signinForm').classList.add('hidden');
+            }
+        }
+        
+        function handleLogin() {
+            alert('Demo: Fitur login akan tersedia dalam versi lengkap. Ini adalah tampilan demo interface.');
+        }
+        
+        function handleSignup() {
+            alert('Demo: Fitur pendaftaran akan tersedia dalam versi lengkap. Ini adalah tampilan demo interface.');
+        }
+        
+        function handleGoogleLogin() {
+            alert('Demo: Login dengan Google akan tersedia dalam versi lengkap. Ini adalah tampilan demo interface.');
+        }
+        
+        // Initialize
+        showPage('chat');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f16e5344490a9d',t:'MTc1Nzg2OTEyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
